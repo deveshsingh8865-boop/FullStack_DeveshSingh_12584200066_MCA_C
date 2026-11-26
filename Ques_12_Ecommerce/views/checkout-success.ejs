@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order confirmed | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane</a>
+        <nav class="nav-links">
+            <a href="/">Shop</a>
+            <a href="/orders">My orders</a>
+        </nav>
+    </header>
+    <main class="container narrow">
+        <section class="success-panel">
+            <span class="success-icon" aria-hidden="true">✓</span>
+            <p class="eyebrow">PAYMENT CONFIRMED</p>
+            <h1>Thank you for your order!</h1>
+            <p>Your test payment was successful. Order <strong>#<%= order._id %></strong> is now in your orders.</p>
+            <div class="order-summary">
+                <% order.items.forEach(function (item) { %>
+                    <div class="order-row">
+                        <span><%= item.name %> × <%= item.quantity %></span>
+                        <span>$<%= (item.unitPrice * item.quantity).toFixed(2) %></span>
+                    </div>
+                <% }); %>
+                <div class="order-row order-total">
+                    <span>Total paid</span>
+                    <strong>$<%= Number(order.total).toFixed(2) %></strong>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="button" href="/orders">View my orders</a>
+                <a class="button button-muted" href="/">Continue shopping</a>
+            </div>
+        </section>
+    </main>
+    <footer>Test payment processed by Stripe Checkout.</footer>
+</body>
+</html>

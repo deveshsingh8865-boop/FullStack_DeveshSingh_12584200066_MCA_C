@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller panel | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane · Seller</a>
+        <nav class="nav-links">
+            <a href="/">View shop</a>
+            <a href="/seller/products">Manage products</a>
+            <form method="POST" action="/seller/logout">
+                <button class="nav-button" type="submit">Sign out</button>
+            </form>
+        </nav>
+    </header>
+    <main class="container">
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">MASTER PANEL</p>
+                <h1>Manage products</h1>
+                <p class="subtitle">Add new products or edit existing listings.</p>
+            </div>
+            <a class="button" href="/seller/products/new">+ Add product</a>
+        </section>
+
+        <% if (products.length === 0) { %>
+            <div class="empty-state">
+                <h2>No products listed</h2>
+                <p>Add the first item to make it available in the shop.</p>
+                <a class="button" href="/seller/products/new">Add product</a>
+            </div>
+        <% } else { %>
+            <div class="seller-list">
+                <% products.forEach(function (product) { %>
+                    <article class="seller-product">
+                        <div>
+                            <p class="product-label">ID <%= product._id %></p>
+                            <h2><%= product.name %></h2>
+                            <p class="muted"><%= product.description %></p>
+                            <strong class="price">$<%= Number(product.price).toFixed(2) %></strong>
+                        </div>
+                        <div class="seller-actions">
+                            <a class="button button-small button-muted"
+                                href="/seller/products/<%= product._id %>/edit">Edit</a>
+                            <form method="POST"
+                                action="/seller/products/<%= product._id %>?_method=DELETE"
+                                onsubmit="return confirm('Remove this product from the shop?');">
+                                <button class="button button-small button-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                <% }); %>
+            </div>
+        <% } %>
+    </main>
+    <footer>Only signed-in sellers can manage listings.</footer>
+</body>
+</html>

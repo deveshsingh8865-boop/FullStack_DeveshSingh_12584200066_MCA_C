@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Finder</title>
+    <style>
+        :root {
+            --navy: #14213d;
+            --gold: #fca311;
+            --light: #f7f9fc;
+            --gray: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+            background:
+                linear-gradient(rgba(20, 33, 61, 0.92), rgba(20, 33, 61, 0.92)),
+                radial-gradient(circle at 20% 20%, #ffffff 0 2px, transparent 3px);
+            background-size: auto, 28px 28px;
+        }
+
+        header {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 38px 24px 24px;
+            text-align: center;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: clamp(32px, 6vw, 48px);
+        }
+
+        header p {
+            margin: 0 0 28px;
+            color: #dbe4f0;
+        }
+
+        .search-bar {
+            max-width: 680px;
+            display: flex;
+            gap: 10px;
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.22);
+        }
+
+        #countryInput {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            padding: 12px 14px;
+            font-size: 17px;
+        }
+
+        #searchButton {
+            border: 0;
+            border-radius: 9px;
+            padding: 12px 24px;
+            background: var(--gold);
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #searchButton:hover {
+            background: #ffb43f;
+        }
+
+        #searchButton:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        main {
+            max-width: 1100px;
+            min-height: 470px;
+            margin: 0 auto;
+            padding: 20px 24px 50px;
+        }
+
+        .status {
+            max-width: 540px;
+            margin: 70px auto;
+            padding: 28px;
+            border-radius: 14px;
+            background: white;
+            color: var(--gray);
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+        }
+
+        #resultInfo {
+            display: none;
+            margin: 8px 0 14px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .table-wrap {
+            display: none;
+            overflow-x: auto;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: var(--navy);
+            color: white;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            width: 55%;
+        }
+
+        tbody tr:hover {
+            background: #f5f8ff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        a {
+            color: #1d4ed8;
+            font-weight: bold;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            animation: pulse 0.7s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.55; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding-top: 26px;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            #searchButton {
+                width: 100%;
+            }
+
+            main {
+                padding-inline: 12px;
+            }
+
+            th,
+            td {
+                padding: 11px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>University Finder</h1>
+        <p>Search universities by country name.</p>
+
+        <form class="search-bar" id="searchForm">
+            <input
+                id="countryInput"
+                type="text"
+                placeholder="Enter a country, for example: India"
+                autocomplete="off"
+                required
+            >
+            <button id="searchButton" type="submit">Search</button>
+        </form>
+    </header>
+
+    <main>
+        <p id="resultInfo"></p>
+
+        <div id="status" class="status">
+            Enter a country to view its universities.
+        </div>
+
+        <div id="tableWrap" class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>University Name</th>
+                        <th>State / Province</th>
+                        <th>Website</th>
+                    </tr>
+                </thead>
+                <tbody id="results"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const searchForm = document.getElementById("searchForm");
+        const countryInput = document.getElementById("countryInput");
+        const searchButton = document.getElementById("searchButton");
+        const status = document.getElementById("status");
+        const tableWrap = document.getElementById("tableWrap");
+        const results = document.getElementById("results");
+        const resultInfo = document.getElementById("resultInfo");
+
+        searchForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const country = countryInput.value.trim();
+
+            if (!country) {
+                showStatus("Please enter a country name.");
+                return;
+            }
+
+            await searchUniversities(country);
+        });
+
+        async function searchUniversities(country) {
+            searchButton.disabled = true;
+            searchButton.textContent = "Searching...";
+            tableWrap.style.display = "none";
+            resultInfo.style.display = "none";
+            status.style.display = "block";
+            status.classList.add("loading");
+            status.textContent = "Fetching universities...";
+
+            try {
+                const url = "https://universities.hipolabs.com/search?country=" +
+                    encodeURIComponent(country);
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("The university service is unavailable.");
+                }
+
+                const universities = await response.json();
+
+                if (!Array.isArray(universities) || universities.length === 0) {
+                    showStatus("No universities found for \"" + escapeHtml(country) + "\".");
+                    return;
+                }
+
+                universities.sort(function (a, b) {
+                    return a.name.localeCompare(b.name);
+                });
+
+                results.innerHTML = universities.map(function (university) {
+                    const name = escapeHtml(university.name || "Unknown university");
+                    const state = escapeHtml(
+                        university["state-province"] || "Not specified"
+                    );
+                    const website = university.web_pages && university.web_pages[0]
+                        ? university.web_pages[0]
+                        : "";
+
+                    let websiteCell = "Not available";
+                    if (website) {
+                        const safeUrl = normalizeUrl(website);
+                        if (safeUrl) {
+                            websiteCell =
+                                '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">' +
+                                escapeHtml(website) +
+                                "</a>";
+                        }
+                    }
+
+                    return "<tr><td>" + name + "</td><td>" + state + "</td><td>" +
+                        websiteCell + "</td></tr>";
+                }).join("");
+
+                status.classList.remove("loading");
+                status.style.display = "none";
+                tableWrap.style.display = "block";
+                resultInfo.style.display = "block";
+                resultInfo.textContent =
+                    universities.length + " universities found in " + country;
+            } catch (error) {
+                if (error instanceof TypeError) {
+                    showStatus(
+                        "Could not connect to the university API. Check your internet " +
+                        "connection or try again later."
+                    );
+                } else {
+                    showStatus(error.message + " Please try again later.");
+                }
+            } finally {
+                searchButton.disabled = false;
+                searchButton.textContent = "Search";
+            }
+        }
+
+        function showStatus(message) {
+            status.classList.remove("loading");
+            status.style.display = "block";
+            status.textContent = message;
+            tableWrap.style.display = "none";
+            resultInfo.style.display = "none";
+        }
+
+        function normalizeUrl(url) {
+            if (!/^https?:\/\//i.test(url)) {
+                url = "https://" + url;
+            }
+
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === "http:" || parsed.protocol === "https:"
+                    ? parsed.href
+                    : "";
+            } catch (error) {
+                return "";
+            }
+        }
+
+        function escapeHtml(text) {
+            const element = document.createElement("div");
+            element.textContent = text;
+            return element.innerHTML;
+        }
+    </script>
+</body>
+</html>

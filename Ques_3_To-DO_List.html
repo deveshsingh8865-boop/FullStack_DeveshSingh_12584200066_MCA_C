@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 3px;
+            cursor: pointer;
+        }
+
+        li {
+            list-style: none;
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .task {
+            display: inline-block;
+            width: 200px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <h1>To-Do List</h1>
+    <input type="text" id="taskInput" placeholder="Enter the task">
+    <button onclick="addTask()"> Add Task </button>
+    <ul id="taskList"></ul>
+    <script>
+        function addTask() {
+            let input = document.getElementById("taskInput");
+            if(input.value.trim() === ""){
+                alert("Please enter the task!");
+                return;
+            }
+            let li = document.createElement("li");
+
+            let checkbox = document.createElement("input");
+            checkbox.type="checkbox";
+
+            let span = document.createElement("span");
+            span.innerText = input.value;
+            span.className ="task";
+
+            checkbox.addEventListener("change", function(){
+                span.classList.toggle("completed");
+            });
+
+            let deleteButton = document.createElement("button");
+            deleteButton.innerText ="Delete";
+
+            deleteButton.onclick = function(){
+                li.remove();
+            };
+
+            let upButton = document.createElement("button");
+            upButton.innerText = "Up";
+
+            upButton.onclick = function() {
+                let previous = li.previousElementSibling;
+
+                if(previous){
+                    li.parentNode.insertBefore(li,previous);
+                }
+            };
+
+            let downButton = document.createElement("button");
+            downButton.innerText = "Down";
+
+            downButton.onclick = function() {
+                let next = li.nextElementSibling;
+
+                if(nexxt){
+                    li.parentNode.insertBefore(next, li);
+                }
+            };
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteButton);
+            li.appendChild(upButton);
+            li.appendChild(downButton);
+
+            document.getElementById("taskList").appendChild(li);
+            input.value= "";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting | Express Route Demo</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav">
+            <a class="brand" href="/">Express Lab</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/messages">Messages</a>
+            </div>
+        </nav>
+    </header>
+    <main class="container narrow">
+        <section class="panel greeting-panel">
+            <p class="eyebrow">GET /greet/:name</p>
+            <h1>Hello, <%= name %>!</h1>
+            <p>The name in this greeting comes from the route parameter.</p>
+            <p>Try <code>/greet/YourName</code> in the address bar.</p>
+            <a class="button" href="/">Back to home</a>
+        </section>
+    </main>
+    <footer>Built with Express and rendered using EJS.</footer>
+</body>
+</html>

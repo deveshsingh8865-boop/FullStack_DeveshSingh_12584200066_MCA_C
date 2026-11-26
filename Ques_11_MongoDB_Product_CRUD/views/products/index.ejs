@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Mongo Product Store</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/products">Mongo Product Store</a>
+        <a class="button button-light" href="/products/new">Add product</a>
+    </header>
+
+    <main class="container">
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">MONGODB PRODUCT CATALOG</p>
+                <h1>Products</h1>
+                <p class="subtitle">Manage products stored in your MongoDB database.</p>
+            </div>
+            <a class="button" href="/products/new">+ New product</a>
+        </section>
+
+        <% if (products.length === 0) { %>
+            <section class="empty-state">
+                <h2>No products yet</h2>
+                <p>Add your first product to get started.</p>
+                <a class="button" href="/products/new">Add a product</a>
+            </section>
+        <% } else { %>
+            <section class="product-grid">
+                <% products.forEach(function (product) { %>
+                    <article class="product-card">
+                        <div class="product-card-heading">
+                            <span class="product-label">ID <%= product._id %></span>
+                            <span class="price">$<%= Number(product.price).toFixed(2) %></span>
+                        </div>
+                        <h2><%= product.name %></h2>
+                        <p class="description"><%= product.description %></p>
+                        <div class="card-actions">
+                            <a class="button button-small" href="/products/<%= product._id %>">View</a>
+                            <a class="button button-small button-muted"
+                                href="/products/<%= product._id %>/edit">Edit</a>
+                            <form method="POST" action="/products/<%= product._id %>?_method=DELETE"
+                                onsubmit="return confirm('Delete this product?');">
+                                <button class="button button-small button-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                <% }); %>
+            </section>
+        <% } %>
+    </main>
+
+    <footer>Express + MongoDB · Product data persists in the database.</footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller sign in | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane</a>
+        <a class="nav-link" href="/">Back to shop</a>
+    </header>
+    <main class="container narrow">
+        <section class="form-panel">
+            <p class="eyebrow">SELLER PANEL</p>
+            <h1>Sign in</h1>
+            <p class="muted">Use the seller username and password configured in your .env file.</p>
+            <% if (error) { %>
+                <p class="notice error" role="alert"><%= error %></p>
+            <% } %>
+            <form class="product-form" method="POST" action="/seller/login">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                    autocomplete="current-password" required>
+                <button class="button" type="submit">Sign in to seller panel</button>
+            </form>
+        </section>
+    </main>
+    <footer>Seller routes require authentication.</footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My orders | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane</a>
+        <nav class="nav-links">
+            <a href="/">Shop</a>
+            <a href="/cart">Cart</a>
+        </nav>
+    </header>
+    <main class="container narrow">
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">ORDER HISTORY</p>
+                <h1>My orders</h1>
+            </div>
+        </section>
+
+        <% if (orders.length === 0) { %>
+            <div class="empty-state">
+                <h2>No completed orders yet</h2>
+                <p>Orders appear here after Stripe confirms a successful payment in this browser session.</p>
+                <a class="button" href="/">Browse products</a>
+            </div>
+        <% } else { %>
+            <div class="order-list">
+                <% orders.forEach(function (order) { %>
+                    <article class="order-card">
+                        <div class="order-heading">
+                            <div>
+                                <p class="eyebrow">ORDER #<%= order._id %></p>
+                                <p class="muted"><%= new Date(order.paidAt).toLocaleString() %></p>
+                            </div>
+                            <span class="status-pill">Paid</span>
+                        </div>
+                        <% order.items.forEach(function (item) { %>
+                            <div class="order-row">
+                                <span><%= item.name %> × <%= item.quantity %></span>
+                                <span>$<%= (item.unitPrice * item.quantity).toFixed(2) %></span>
+                            </div>
+                        <% }); %>
+                        <div class="order-row order-total">
+                            <span>Total</span>
+                            <strong>$<%= Number(order.total).toFixed(2) %></strong>
+                        </div>
+                    </article>
+                <% }); %>
+            </div>
+        <% } %>
+    </main>
+    <footer>Completed orders are stored in MongoDB.</footer>
+</body>
+</html>

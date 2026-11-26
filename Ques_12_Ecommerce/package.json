@@ -1,0 +1,19 @@
+{
+  "name": "ques-12-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MongoDB-backed e-commerce demo with seller login and Stripe test checkout.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "method-override": "^3.0.0",
+    "mongoose": "^8.12.1",
+    "stripe": "^17.7.0"
+  }
+}

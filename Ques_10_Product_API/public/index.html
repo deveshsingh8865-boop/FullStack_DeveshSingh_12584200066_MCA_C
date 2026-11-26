@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product API | Catalog</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Product API</a>
+        <span class="api-label">Express JSON API</span>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <p class="eyebrow">CLIENT-SIDE RENDERING</p>
+            <h1>Product catalog</h1>
+            <p>Product data is loaded from an Express API and rendered in your browser.</p>
+        </section>
+
+        <div class="layout">
+            <section class="panel form-panel">
+                <p class="eyebrow">POST /api/products</p>
+                <h2>Add a product</h2>
+                <form id="productForm">
+                    <label for="name">Product name</label>
+                    <input id="name" name="name" type="text" maxlength="100"
+                        placeholder="e.g. Bluetooth Speaker" required>
+
+                    <label for="price">Price</label>
+                    <input id="price" name="price" type="number" min="0" step="0.01"
+                        placeholder="e.g. 39.99" required>
+
+                    <label for="rating">Rating (1–5)</label>
+                    <input id="rating" name="rating" type="number" min="1" max="5" step="0.1"
+                        placeholder="e.g. 4.5" required>
+
+                    <button class="button" id="submitButton" type="submit">Add product</button>
+                </form>
+                <p id="formMessage" class="message" aria-live="polite"></p>
+            </section>
+
+            <section class="catalog">
+                <div class="catalog-heading">
+                    <div>
+                        <p class="eyebrow">GET /api/products</p>
+                        <h2>All products <span id="productCount" class="count"></span></h2>
+                    </div>
+                    <button class="button button-secondary" id="refreshButton" type="button">
+                        Refresh
+                    </button>
+                </div>
+                <p id="loadMessage" class="load-message" aria-live="polite">Loading products...</p>
+                <div id="productList" class="product-list" aria-busy="true"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>Product data is stored in memory and resets when the server restarts.</footer>
+</body>
+</html>

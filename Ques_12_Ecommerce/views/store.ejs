@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane</a>
+        <nav class="nav-links">
+            <a href="/">Shop</a>
+            <a href="/orders">My orders</a>
+            <a class="cart-link" href="/cart">Cart <span class="count"><%= cartCount %></span></a>
+            <a href="/seller/login">Seller panel</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">A THOUGHTFUL LITTLE SHOP</p>
+            <h1>Good finds.<br><span>Easy checkout.</span></h1>
+            <p>Browse the collection, add your favorites to the cart, and check out securely with Stripe test mode.</p>
+            <a class="button button-light" href="#products">Browse products</a>
+        </section>
+
+        <section id="products" class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">THE COLLECTION</p>
+                    <h2>All products</h2>
+                </div>
+                <span class="muted"><%= products.length %> items</span>
+            </div>
+
+            <% if (products.length === 0) { %>
+                <div class="empty-state">
+                    <h3>The shop is getting ready</h3>
+                    <p>No products have been added yet. Sellers can add items in the seller panel.</p>
+                    <a class="button" href="/seller/login">Open seller panel</a>
+                </div>
+            <% } else { %>
+                <div class="product-grid">
+                    <% products.forEach(function (product) { %>
+                        <article class="product-card">
+                            <span class="product-tag">MARKET LANE PICK</span>
+                            <h3><%= product.name %></h3>
+                            <p class="product-description"><%= product.description %></p>
+                            <div class="product-bottom">
+                                <span class="price">$<%= Number(product.price).toFixed(2) %></span>
+                                <form method="POST" action="/cart/add/<%= product._id %>">
+                                    <button class="button button-small" type="submit">Add to cart</button>
+                                </form>
+                            </div>
+                        </article>
+                    <% }); %>
+                </div>
+            <% } %>
+        </section>
+    </main>
+    <footer>Payments are processed by Stripe Checkout in test mode.</footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "express-route-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Express application demonstrating GET and POST routes with EJS.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  }
+}

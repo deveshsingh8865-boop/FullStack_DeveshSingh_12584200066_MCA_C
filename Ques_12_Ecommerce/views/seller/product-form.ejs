@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= isEditing ? "Edit" : "Add" %> product | Seller panel</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane · Seller</a>
+        <a class="nav-link" href="/seller/products">Back to products</a>
+    </header>
+    <main class="container narrow">
+        <section class="form-panel">
+            <p class="eyebrow"><%= isEditing ? "EDIT LISTING" : "NEW LISTING" %></p>
+            <h1><%= isEditing ? "Edit product" : "Add a product" %></h1>
+            <% if (error) { %>
+                <p class="notice error" role="alert"><%= error %></p>
+            <% } %>
+            <form class="product-form" method="POST"
+                action="<%= isEditing ? "/seller/products/" + product._id + "?_method=PUT" : "/seller/products" %>">
+                <label for="name">Product name</label>
+                <input id="name" name="name" type="text" maxlength="100" required
+                    value="<%= product.name %>" placeholder="e.g. Canvas Tote">
+                <label for="price">Price (USD)</label>
+                <input id="price" name="price" type="number" min="0" step="0.01" required
+                    value="<%= product.price %>" placeholder="e.g. 29.99">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="5" maxlength="1000"
+                    required placeholder="Describe the product"><%= product.description %></textarea>
+                <div class="form-actions">
+                    <button class="button" type="submit">
+                        <%= isEditing ? "Save changes" : "Add product" %>
+                    </button>
+                    <a class="button button-muted" href="/seller/products">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+    <footer>Changes are saved to MongoDB.</footer>
+</body>
+</html>

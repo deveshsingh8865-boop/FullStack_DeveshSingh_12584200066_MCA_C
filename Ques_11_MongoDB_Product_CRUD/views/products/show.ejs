@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= product.name %> | Mongo Product Store</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/products">Mongo Product Store</a>
+        <a class="nav-link" href="/products">All products</a>
+    </header>
+    <main class="container narrow">
+        <article class="detail-panel">
+            <p class="eyebrow">GET /products/<%= product._id %></p>
+            <span class="detail-price">$<%= Number(product.price).toFixed(2) %></span>
+            <h1><%= product.name %></h1>
+            <p class="detail-description"><%= product.description %></p>
+            <p class="product-id">MongoDB ID: <%= product._id %></p>
+            <div class="form-actions">
+                <a class="button" href="/products/<%= product._id %>/edit">Edit product</a>
+                <a class="button button-muted" href="/products">Back to products</a>
+                <form method="POST" action="/products/<%= product._id %>?_method=DELETE"
+                    onsubmit="return confirm('Delete this product?');">
+                    <button class="button button-danger" type="submit">Delete product</button>
+                </form>
+            </div>
+        </article>
+    </main>
+    <footer>Express + MongoDB · Product data persists in the database.</footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your cart | Market Lane</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Market Lane</a>
+        <nav class="nav-links">
+            <a href="/">Continue shopping</a>
+            <a href="/orders">My orders</a>
+        </nav>
+    </header>
+
+    <main class="container narrow">
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR BAG</p>
+                <h1>Shopping cart</h1>
+            </div>
+        </section>
+
+        <% if (notice) { %>
+            <p class="notice success" role="status"><%= notice %></p>
+        <% } %>
+        <% if (error) { %>
+            <p class="notice error" role="alert"><%= error %></p>
+        <% } %>
+
+        <% if (items.length === 0) { %>
+            <div class="empty-state">
+                <h2>Your cart is empty</h2>
+                <p>Find something you like and it will appear here.</p>
+                <a class="button" href="/">Browse products</a>
+            </div>
+        <% } else { %>
+            <div class="cart-list">
+                <% items.forEach(function (item) { %>
+                    <article class="cart-item">
+                        <div class="cart-product">
+                            <h2><%= item.product.name %></h2>
+                            <p>$<%= Number(item.product.price).toFixed(2) %> each</p>
+                            <p class="muted"><%= item.product.description %></p>
+                        </div>
+                        <div class="cart-controls">
+                            <form class="quantity-form" method="POST"
+                                action="/cart/update/<%= item.product._id %>">
+                                <label for="quantity-<%= item.product._id %>">Qty</label>
+                                <input id="quantity-<%= item.product._id %>" name="quantity"
+                                    type="number" min="1" max="20" value="<%= item.quantity %>" required>
+                                <button class="button button-small button-muted" type="submit">Update</button>
+                            </form>
+                            <p class="line-total">$<%= Number(item.subtotal).toFixed(2) %></p>
+                            <form method="POST" action="/cart/remove/<%= item.product._id %>">
+                                <button class="text-button" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </article>
+                <% }); %>
+            </div>
+
+            <section class="cart-summary">
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong>$<%= Number(total).toFixed(2) %></strong>
+                </div>
+                <% if (stripeEnabled) { %>
+                    <form method="POST" action="/checkout">
+                        <button class="button button-wide" type="submit">Continue to secure checkout</button>
+                    </form>
+                    <p class="muted small">Stripe test mode; no real charge will be made.</p>
+                <% } else { %>
+                    <button class="button button-wide" type="button" disabled>Checkout unavailable</button>
+                    <p class="notice error">Add a Stripe test secret key (sk_test_...) to your .env file to enable checkout.</p>
+                <% } %>
+            </section>
+        <% } %>
+    </main>
+    <footer>Card details are entered on Stripe's secure checkout page, not stored by this app.</footer>
+</body>
+</html>

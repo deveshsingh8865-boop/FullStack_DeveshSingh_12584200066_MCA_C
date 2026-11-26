@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Express Route Demo</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav">
+            <a class="brand" href="/">Express Lab</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/messages">Messages</a>
+            </div>
+        </nav>
+    </header>
+    <main class="container narrow">
+        <section class="panel">
+            <p class="eyebrow">POST /contact</p>
+            <h1>Send a message</h1>
+            <p>The form submits a POST request. Messages are kept in memory while the server is running.</p>
+
+            <% if (error) { %>
+                <p class="notice error" role="alert"><%= error %></p>
+            <% } %>
+            <% if (success) { %>
+                <p class="notice success" role="status"><%= success %></p>
+                <p><a href="/messages">View all messages</a></p>
+            <% } %>
+
+            <form class="contact-form" method="POST" action="/contact">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" maxlength="60" required
+                    value="<%= values.name || '' %>" placeholder="e.g. Alex">
+
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" maxlength="500" required
+                    placeholder="Write your message"><%= values.message || '' %></textarea>
+
+                <button class="button" type="submit">Submit message</button>
+            </form>
+        </section>
+    </main>
+    <footer>Built with Express and rendered using EJS.</footer>
+</body>
+</html>

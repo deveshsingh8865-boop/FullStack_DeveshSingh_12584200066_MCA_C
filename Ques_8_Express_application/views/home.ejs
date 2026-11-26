@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Route Demo</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav">
+            <a class="brand" href="/">Express Lab</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/messages">Messages (<%= messageCount %>)</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">NODE.JS + EXPRESS + EJS</p>
+            <h1>One app.<br><span>Multiple routes.</span></h1>
+            <p>This sample demonstrates Express GET and POST routes rendered with the EJS template engine.</p>
+            <div class="actions">
+                <a class="button" href="/contact">Send a message</a>
+                <a class="button button-secondary" href="/greet/Student">Try a route parameter</a>
+            </div>
+        </section>
+
+        <section class="route-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ROUTE MAP</p>
+                    <h2>Explore the application</h2>
+                </div>
+                <span class="route-count">6 routes</span>
+            </div>
+
+            <div class="route-grid">
+                <a class="route-card" href="/">
+                    <span class="method get">GET</span>
+                    <code>/</code>
+                    <span>Home page</span>
+                </a>
+                <a class="route-card" href="/about">
+                    <span class="method get">GET</span>
+                    <code>/about</code>
+                    <span>About this demo</span>
+                </a>
+                <a class="route-card" href="/contact">
+                    <span class="method get">GET</span>
+                    <code>/contact</code>
+                    <span>Display the message form</span>
+                </a>
+                <a class="route-card" href="/greet/Student">
+                    <span class="method get">GET</span>
+                    <code>/greet/:name</code>
+                    <span>Personalized greeting</span>
+                </a>
+                <a class="route-card" href="/messages">
+                    <span class="method get">GET</span>
+                    <code>/messages</code>
+                    <span>View submitted messages</span>
+                </a>
+                <a class="route-card" href="/contact">
+                    <span class="method post">POST</span>
+                    <code>/contact</code>
+                    <span>Submit the contact form</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>Built with Express and rendered using EJS.</footer>
+</body>
+</html>

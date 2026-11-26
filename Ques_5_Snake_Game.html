@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake and Ladder Game</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #eef4ff;
+            color: #1f2937;
+        }
+
+        .game {
+            display: flex;
+            align-items: flex-start;
+            gap: 35px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(10, 52px);
+            grid-template-rows: repeat(10, 52px);
+            border: 4px solid #374151;
+            background: white;
+            box-shadow: 0 12px 30px rgba(31, 41, 55, 0.18);
+        }
+
+        .square {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 3px 5px;
+            border: 1px solid #d1d5db;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .square.light { background: #fef9c3; }
+        .square.dark { background: #bfdbfe; }
+        .square.ladder-start { background: #bbf7d0; }
+        .square.snake-head { background: #fecaca; }
+
+        .marker {
+            position: absolute;
+            right: 3px;
+            bottom: 3px;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .ladder-marker { color: #15803d; }
+        .snake-marker { color: #b91c1c; }
+
+        .players {
+            position: absolute;
+            left: 3px;
+            bottom: 2px;
+            display: flex;
+            gap: 2px;
+        }
+
+        .token {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .token.player1 { background: #ef4444; }
+        .token.player2 { background: #2563eb; }
+
+        .controls {
+            width: 230px;
+            padding: 22px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 12px 30px rgba(31, 41, 55, 0.12);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            font-size: 25px;
+        }
+
+        #turn {
+            margin: 8px 0;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        #dice {
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 65px;
+        }
+
+        #message {
+            min-height: 42px;
+            margin: 8px 0 14px;
+            font-size: 14px;
+        }
+
+        .positions {
+            margin: 10px 0 18px;
+            text-align: left;
+        }
+
+        .positions p { margin: 6px 0; }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 7px;
+            border-radius: 50%;
+        }
+
+        .red { background: #ef4444; }
+        .blue { background: #2563eb; }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            border: 0;
+            border-radius: 7px;
+            background: #16a34a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #15803d; }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        #resetButton {
+            margin-top: 8px;
+            background: #4b5563;
+        }
+
+        @media (max-width: 850px) {
+            body { align-items: flex-start; }
+
+            .game {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            #board {
+                grid-template-columns: repeat(10, min(8.5vw, 52px));
+                grid-template-rows: repeat(10, min(8.5vw, 52px));
+            }
+
+            .square { font-size: 9px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <div id="board"></div>
+
+        <div class="controls">
+            <h1>Snake &amp; Ladder</h1>
+            <p id="turn">Player 1's turn</p>
+            <div id="dice">&#9860;</div>
+            <p id="message">Roll the dice to start.</p>
+            <div class="positions">
+                <p><span class="dot red"></span>Player 1: <span id="position1">0</span></p>
+                <p><span class="dot blue"></span>Player 2: <span id="position2">0</span></p>
+            </div>
+            <button id="rollButton" onclick="rollDice()">Roll Dice</button>
+            <button id="resetButton" onclick="resetGame()">Reset Game</button>
+        </div>
+    </div>
+
+    <script>
+        const ladders = {
+            4: 25,
+            13: 46,
+            33: 49,
+            42: 63,
+            50: 69,
+            62: 81,
+            74: 92
+        };
+
+        const snakes = {
+            29: 9,
+            38: 15,
+            47: 26,
+            53: 32,
+            77: 58,
+            89: 68,
+            97: 78,
+            99: 41
+        };
+
+        const diceFaces = ["&#9860;", "&#9861;", "&#9862;", "&#9863;", "&#9864;", "&#9865;"];
+        let positions = [0, 0];
+        let currentPlayer = 0;
+        let gameOver = false;
+
+        const board = document.getElementById("board");
+
+        function createBoard() {
+            board.innerHTML = "";
+
+            for (let row = 0; row < 10; row++) {
+                const topNumber = 100 - row * 10;
+                const numbers = row % 2 === 0
+                    ? Array.from({ length: 10 }, (_, col) => topNumber - col)
+                    : Array.from({ length: 10 }, (_, col) => topNumber - 9 + col);
+
+                numbers.forEach((number, col) => {
+                    const square = document.createElement("div");
+                    square.className = "square " + ((row + col) % 2 === 0 ? "dark" : "light");
+                    square.id = "square-" + number;
+                    square.innerHTML = "<span>" + number + "</span>";
+
+                    if (ladders[number]) {
+                        square.classList.add("ladder-start");
+                        square.innerHTML += '<span class="marker ladder-marker" title="Ladder to ' +
+                            ladders[number] + '">▲</span>';
+                    }
+
+                    if (snakes[number]) {
+                        square.classList.add("snake-head");
+                        square.innerHTML += '<span class="marker snake-marker" title="Snake to ' +
+                            snakes[number] + '">S</span>';
+                    }
+
+                    const players = document.createElement("div");
+                    players.className = "players";
+                    square.appendChild(players);
+                    board.appendChild(square);
+                });
+            }
+
+            renderPlayers();
+        }
+
+        function renderPlayers() {
+            document.querySelectorAll(".players").forEach(container => {
+                container.innerHTML = "";
+            });
+
+            positions.forEach((position, index) => {
+                if (position === 0) {
+                    return;
+                }
+
+                const square = document.getElementById("square-" + position);
+                if (square) {
+                    const token = document.createElement("span");
+                    token.className = "token player" + (index + 1);
+                    square.querySelector(".players").appendChild(token);
+                }
+            });
+
+            document.getElementById("position1").textContent = positions[0];
+            document.getElementById("position2").textContent = positions[1];
+        }
+
+        function rollDice() {
+            if (gameOver) {
+                return;
+            }
+
+            const rollButton = document.getElementById("rollButton");
+            rollButton.disabled = true;
+
+            const roll = Math.floor(Math.random() * 6) + 1;
+            document.getElementById("dice").innerHTML = diceFaces[roll - 1];
+
+            let newPosition = positions[currentPlayer] + roll;
+            let message = "Player " + (currentPlayer + 1) + " rolled " + roll + ".";
+
+            if (newPosition > 100) {
+                message += " Need an exact roll to reach 100.";
+                document.getElementById("message").textContent = message;
+                currentPlayer = 1 - currentPlayer;
+                document.getElementById("turn").textContent =
+                    "Player " + (currentPlayer + 1) + "'s turn";
+                rollButton.disabled = false;
+                return;
+            }
+
+            positions[currentPlayer] = newPosition;
+
+            if (ladders[newPosition]) {
+                const climbTo = ladders[newPosition];
+                positions[currentPlayer] = climbTo;
+                message += " Climbed a ladder to " + climbTo + "!";
+            } else if (snakes[newPosition]) {
+                const slideTo = snakes[newPosition];
+                positions[currentPlayer] = slideTo;
+                message += " Snake! Slid down to " + slideTo + ".";
+            }
+
+            renderPlayers();
+            document.getElementById("message").textContent = message;
+
+            if (positions[currentPlayer] === 100) {
+                gameOver = true;
+                document.getElementById("turn").textContent =
+                    "Player " + (currentPlayer + 1) + " wins!";
+                document.getElementById("message").textContent =
+                    "Congratulations! Player " + (currentPlayer + 1) + " reached 100.";
+                rollButton.disabled = true;
+                return;
+            }
+
+            currentPlayer = 1 - currentPlayer;
+            document.getElementById("turn").textContent =
+                "Player " + (currentPlayer + 1) + "'s turn";
+            rollButton.disabled = false;
+        }
+
+        function resetGame() {
+            positions = [0, 0];
+            currentPlayer = 0;
+            gameOver = false;
+            document.getElementById("dice").innerHTML = "&#9860;";
+            document.getElementById("turn").textContent = "Player 1's turn";
+            document.getElementById("message").textContent = "Roll the dice to start.";
+            document.getElementById("rollButton").disabled = false;
+            renderPlayers();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>

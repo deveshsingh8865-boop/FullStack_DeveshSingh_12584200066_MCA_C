@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <style>
+        :root {
+            --orange: #ff6b35;
+            --yellow: #ffd166;
+            --purple: #5b21b6;
+            --ink: #25213a;
+            --cream: #fffaf0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            overflow: hidden;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 209, 102, 0.8) 0 8%, transparent 8.5%),
+                radial-gradient(circle at 85% 85%, rgba(255, 107, 53, 0.18) 0 16%, transparent 16.5%),
+                linear-gradient(135deg, #fff7e8, #f7f1ff);
+        }
+
+        .joke-card {
+            position: relative;
+            width: min(620px, 92vw);
+            min-height: 390px;
+            padding: 42px 48px 36px;
+            border: 3px solid var(--ink);
+            border-radius: 28px;
+            background: rgba(255, 250, 240, 0.96);
+            box-shadow: 14px 14px 0 var(--yellow);
+            text-align: center;
+        }
+
+        .joke-card::before {
+            content: "";
+            position: absolute;
+            width: 74px;
+            height: 74px;
+            left: -28px;
+            top: -28px;
+            border: 3px solid var(--ink);
+            border-radius: 50%;
+            background: var(--orange);
+            box-shadow: 5px 5px 0 var(--ink);
+        }
+
+        .joke-card::after {
+            content: "LOL";
+            position: absolute;
+            left: -12px;
+            top: -6px;
+            z-index: 1;
+            color: white;
+            font-size: 17px;
+            font-weight: 900;
+            transform: rotate(-12deg);
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            color: var(--purple);
+            font-size: clamp(28px, 5vw, 42px);
+            line-height: 1;
+        }
+
+        .category-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select {
+            padding: 8px 34px 8px 12px;
+            border: 2px solid var(--ink);
+            border-radius: 10px;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+            cursor: pointer;
+        }
+
+        #jokeBox {
+            min-height: 145px;
+            display: grid;
+            align-content: center;
+            margin: 0 0 20px;
+            padding: 16px 12px;
+            border-top: 2px dashed #b7ad9b;
+            border-bottom: 2px dashed #b7ad9b;
+        }
+
+        #setup,
+        #delivery,
+        #joke {
+            margin: 6px 0;
+        }
+
+        #setup {
+            font-size: clamp(20px, 4vw, 27px);
+            font-weight: 900;
+        }
+
+        #delivery {
+            color: var(--orange);
+            font-size: clamp(18px, 3.5vw, 24px);
+            font-weight: bold;
+        }
+
+        #joke {
+            font-size: clamp(20px, 4vw, 27px);
+            font-weight: 900;
+            line-height: 1.35;
+        }
+
+        #category {
+            min-height: 20px;
+            margin: 0 0 10px;
+            color: #777084;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        #jokeButton {
+            min-width: 190px;
+            padding: 13px 22px;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            background: var(--orange);
+            color: white;
+            box-shadow: 5px 5px 0 var(--ink);
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+
+        #jokeButton:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        #jokeButton:active {
+            transform: translate(5px, 5px);
+            box-shadow: none;
+        }
+
+        #jokeButton:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .loading {
+            animation: pulse 0.7s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.45; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 18px;
+            }
+
+            .joke-card {
+                min-height: 420px;
+                padding: 38px 22px 30px;
+                box-shadow: 9px 9px 0 var(--yellow);
+            }
+
+            .category-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="joke-card">
+        <h1>Random Jokes</h1>
+
+        <div class="category-row">
+            <label for="categorySelect">Category</label>
+            <select id="categorySelect">
+                <option value="Any">Any</option>
+                <option value="Misc">Miscellaneous</option>
+                <option value="Programming">Programming</option>
+                <option value="Pun">Puns</option>
+                <option value="Spooky">Spooky</option>
+                <option value="Christmas">Christmas</option>
+            </select>
+        </div>
+
+        <section id="jokeBox" aria-live="polite">
+            <p id="joke">Press the button to get a joke!</p>
+        </section>
+
+        <p id="category">Ready for a laugh</p>
+        <button id="jokeButton" type="button" onclick="getJoke()">Tell Me a Joke</button>
+    </main>
+
+    <script>
+        const jokeBox = document.getElementById("jokeBox");
+        const categoryText = document.getElementById("category");
+        const jokeButton = document.getElementById("jokeButton");
+        const categorySelect = document.getElementById("categorySelect");
+
+        async function getJoke() {
+            const category = categorySelect.value;
+            jokeButton.disabled = true;
+            jokeButton.textContent = "Finding a joke...";
+            jokeBox.classList.add("loading");
+            jokeBox.innerHTML = '<p id="joke">Loading something funny...</p>';
+            categoryText.textContent = "Fetching joke";
+
+            try {
+                const response = await fetch(
+                    "https://v2.jokeapi.dev/joke/" + encodeURIComponent(category) +
+                    "?safe-mode"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Joke service returned an error.");
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error("No joke was found.");
+                }
+
+                if (data.type === "single") {
+                    jokeBox.innerHTML =
+                        '<p id="joke">' + escapeHtml(data.joke) + "</p>";
+                } else {
+                    jokeBox.innerHTML =
+                        '<p id="setup">' + escapeHtml(data.setup) + "</p>" +
+                        '<p id="delivery">' + escapeHtml(data.delivery) + "</p>";
+                }
+
+                categoryText.textContent =
+                    data.category + " joke • " + data.lang.toUpperCase();
+            } catch (error) {
+                jokeBox.innerHTML =
+                    '<p id="joke">Oops! Could not fetch a joke. Please try again.</p>';
+                categoryText.textContent = "Connection error";
+            } finally {
+                jokeBox.classList.remove("loading");
+                jokeButton.disabled = false;
+                jokeButton.textContent = "Another Joke";
+            }
+        }
+
+        function escapeHtml(text) {
+            const element = document.createElement("div");
+            element.textContent = text;
+            return element.innerHTML;
+        }
+    </script>
+</body>
+</html>
